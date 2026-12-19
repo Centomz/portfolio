@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About · %SITE%</title>
+<meta name="description" content="About me, why biosignals, and how to reach me.">
+<meta property="og:image" content="../assets/og.jpg">
+<meta name="theme-color" content="#05070a">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="page" data-root="../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../"><b data-site="name">Tom's biosignal lab</b><span data-site="tagline">From the fingertip to the brain</span></a>
+  <nav class="nav" aria-label="Site">
+    <a href="../">Body</a>
+    <a href="../projects/ppg/">PPG project</a>
+    <a href="./" aria-current="page">About</a>
+    <a data-link="cv" href="#">CV</a>
+    <a data-link="github" href="https://github.com/Centomz">GitHub</a>
+  </nav>
+</header>
+<main id="main" class="wrap case">
+  <div class="hero" style="grid-template-columns:minmax(0,1fr)">
+    <div style="max-width:720px">
+      <span class="tag mono" style="--c:#8fb8ff">About</span>
+      <h1>Building my way from the fingertip to the brain</h1>
+      <p class="lede todo">[Two or three sentences in your own words: who you are, your background, and why you're heading toward BCIs and neurosurgery.]</p>
+      <p>Each project on this site is one biosignal, built end to end: the sensor, the electronics, the firmware and the signal processing, with the raw data and the mistakes documented. The order follows the body, from peripheral signals toward the nervous system.</p>
+    </div>
+  </div>
+  <section aria-labelledby="h-road">
+    <h2 id="h-road">The route</h2>
+    <table>
+      <thead><tr><th>Signal</th><th>Where</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td style="color:var(--ppg)">PPG</td><td>Fingertip</td><td><a href="../projects/ppg/">Live project</a></td></tr>
+        <tr><td style="color:var(--emg)">EMG</td><td>Forearm</td><td>Next</td></tr>
+        <tr><td style="color:var(--ecg)">ECG</td><td>Heart</td><td>Next</td></tr>
+        <tr><td style="color:var(--eeg)">EEG / BCI</td><td>Brain</td><td>Next</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section aria-labelledby="h-contact">
+    <h2 id="h-contact">Get in touch</h2>
+    <div class="btns" style="max-width:640px">
+      <a class="btn primary" data-link="email" href="#">Email me</a>
+      <a class="btn ghost" data-link="linkedin" href="#">LinkedIn</a>
+      <a class="btn ghost" data-link="github" href="https://github.com/Centomz">GitHub</a>
+      <a class="btn ghost" data-link="cv" href="#">Download CV</a>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span>Anatomy model: BodyParts3D 4.0, © The Database Center for Life Science, CC BY 4.0. 3D rendering: three.js (MIT).</span><a href="../">Back to the body</a></div></footer>
+<script src="../js/site.js"></script>
+</body>
+</html>

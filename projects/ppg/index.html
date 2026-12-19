@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PPG pulse sensor built from scratch · %SITE%</title>
+<meta name="description" content="A fingertip PPG pulse sensor built from scratch with an ESP32 and a MAX30102: hardware, signal processing, results against a reference and open questions.">
+<meta property="og:title" content="A PPG pulse sensor built from scratch">
+<meta property="og:description" content="ESP32 + MAX30102, band-pass filtering, beat detection and on-device heart rate. 0.4 bpm from the reference at rest.">
+<meta property="og:image" content="../../assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#05070a">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/site.css">
+</head>
+<body class="page" data-root="../../">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../../"><b data-site="name">Tom's biosignal lab</b><span data-site="tagline">From the fingertip to the brain</span></a>
+  <nav class="nav" aria-label="Site">
+    <a href="../../">Body</a>
+    <a href="./" aria-current="page">PPG project</a>
+    <a href="../../about/">About</a>
+    <a data-link="cv" href="#">CV</a>
+    <a data-link="github" href="https://github.com/Centomz">GitHub</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap case">
+  <div class="hero">
+    <div>
+      <span class="tag mono" style="--c:var(--ppg)">01 · PPG · fingertip · live project</span>
+      <h1>A pulse sensor I built from scratch</h1>
+      <p class="lede">An ESP32 reads a MAX30102 optical sensor, and my own pipeline turns reflected light into a heart rate. At rest it lands within 0.4 bpm of the reference.</p>
+      <p>I wanted to understand how wearables measure the pulse with light, by building and validating the whole chain myself: first solder joint, firmware, filtering, beat detection, then signal processing running on the device.</p>
+      <div class="btns"><a class="btn primary" href="https://github.com/Centomz/ppg-esp32">Code and build journal</a><a class="btn ghost" href="../../#ppg">See it on the body</a></div>
+    </div>
+    <div>
+      <div class="mon" style="height:200px"><canvas id="wave"></canvas><div class="bpm mono"><b>63</b> bpm</div></div>
+      <div class="note mono">My resting recording, infrared channel, band-passed 0.5–5 Hz, replayed at real speed</div>
+    </div>
+  </div>
+
+  <section aria-labelledby="h-res">
+    <h2 id="h-res">Within 0.4 bpm of the reference at rest</h2>
+    <div class="figs" id="figs"></div>
+    <div class="bars mono" role="img" aria-label="Heart rate, this project vs smartwatch: rest 60.4 vs 60 bpm, after 20 squats 83.4 vs 80 bpm">
+      <div><span>Rest, mine</span><i style="width:60.4%"></i><span>60.4</span></div>
+      <div><span>Rest, watch</span><i class="ref" style="width:60%"></i><span>60</span></div>
+      <div><span>Squats, mine</span><i style="width:83.4%"></i><span>83.4</span></div>
+      <div><span>Squats, watch</span><i class="ref" style="width:80%"></i><span>80</span></div>
+    </div>
+    <p class="note" style="margin-top:14px">60 s recordings, fingertip on the sensor. The watch was not recorded at the same time, so the gap after squats cannot be interpreted: heart rate falls quickly after exercise.</p>
+  </section>
+
+  <section aria-labelledby="h-how">
+    <h2 id="h-how">From light to heart rate</h2>
+    <img src="img/pipeline.png" alt="Pipeline: fingertip, MAX30102, ESP32, USB, computer; then acquire, check sampling, filter, detect beats, heart rate" style="width:100%;border-radius:14px;background:#fff" loading="lazy">
+    <div class="cols" style="margin-top:28px">
+      <ol class="steps" id="steps"></ol>
+      <div>
+        <h3 style="margin-top:0">What the physiology says</h3>
+        <p>PPG follows blood volume, not flow. The pulsatile part is tiny: about 80 counts on a light level of 56,000, roughly 0.15 %.</p>
+        <p>With reflected light, more blood means more absorption, so the raw value <em>drops</em> at each beat: a sharp fall in systole, a slow recovery in diastole. My detected peaks sit at the foot of each pulse, which is also the timing point used for pulse transit time.</p>
+        <p>A detection threshold that was too low counted the dicrotic notch as an extra beat and produced impossible rates of 126 and 149 bpm at rest. Raising the prominence threshold removed them.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-sig">
+    <h2 id="h-sig">The signal, raw and filtered</h2>
+    <div class="cols">
+      <figure style="margin:0"><img src="img/filtered.png" alt="Raw infrared signal drifting slowly, and the band-passed signal with a clear beat every second" style="width:100%;border-radius:12px;background:#fff" loading="lazy"><figcaption class="note" style="margin-top:8px">Raw IR drifts by 1,500 counts; the 0.5–5 Hz band-pass keeps only the pulse.</figcaption></figure>
+      <figure style="margin:0"><img src="img/peaks.png" alt="Detected beats on the filtered signal and the beat-to-beat heart rate" style="width:100%;border-radius:12px;background:#fff" loading="lazy"><figcaption class="note" style="margin-top:8px">Detected beats and beat-to-beat heart rate, 57 to 70 bpm at rest.</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-build">
+    <h2 id="h-build">The build</h2>
+    <div class="cols">
+      <figure style="margin:0"><img src="img/wiring.jpg" alt="Wiring diagram: MAX30102 module to ESP32 over I2C, SDA on GPIO 21, SCL on GPIO 22, 3.3 V" style="width:100%;border-radius:12px" loading="lazy"></figure>
+      <div>
+        <table>
+          <thead><tr><th>Part</th><th>Role</th></tr></thead>
+          <tbody>
+            <tr><td>ESP32 dev board</td><td>Reads the sensor about 100 times a second</td></tr>
+            <tr><td>MAX30102 (HW-605)</td><td>Red and infrared LEDs and a photodiode, I2C 0x57</td></tr>
+            <tr><td>MPU-6050</td><td>Accelerometer that flags motion (v3)</td></tr>
+            <tr><td>SSD1306 OLED</td><td>Heart rate on the device (v3)</td></tr>
+            <tr><td>Python + SciPy</td><td>Offline pipeline and analysis</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:18px">v3 moves the analysis onto the ESP32: band-pass, motion slices from the accelerometer, a tracked spectral peak and a purity check, refreshed four times a second on the OLED.</p>
+      </div>
+    </div>
+    <div class="shots" style="margin-top:24px">
+      <div class="shot">Photo of the soldered sensor<br>(add assets in projects/ppg/img)</div>
+      <div class="shot">Photo of the v3 device with the OLED</div>
+      <div class="shot">Photo of the 3D-printed case</div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-next">
+    <h2 id="h-next">What I can't claim yet, and what's next</h2>
+    <div class="cols">
+      <div>
+        <ul>
+          <li>Two recordings, one person, mostly at rest, against a consumer watch that is itself a PPG device.</li>
+          <li>Peak detection was tuned on the same recordings used to judge it.</li>
+          <li>Not tested with movement, cold fingers or different skin tones.</li>
+          <li>Heart rate only: no SpO2, blood pressure or arterial stiffness. Not a medical device.</li>
+        </ul>
+        <div class="issue" id="issue"></div>
+      </div>
+      <div>
+        <ol class="steps">
+          <li><b>Find the v3 offset.</b> Read the measured sample rate on the device and compare with a fingertip oximeter.</li>
+          <li><b>Validate properly.</b> At least 10 recordings of 60 s against a reference recorded at the same time, Bland-Altman analysis.</li>
+          <li><b>SpO2</b> from the red/infrared AC-DC ratio.</li>
+          <li><b>Motion.</b> Use the accelerometer to reject or correct motion artefacts.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>Reference: Allen J. (2007), Photoplethysmography and its application in clinical physiological measurement, Physiol. Meas. 28 R1.</span><a href="../../">Back to the body</a></div></footer>
+<script src="../../js/site.js"></script>
+<script src="../../js/ppg-data.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  $('figs').innerHTML = PPG.stats.map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  $('steps').innerHTML = PPG.steps.map(([b, s]) => `<li><b>${esc(b)}.</b> ${esc(s)}</li>`).join('');
+  $('issue').textContent = PPG.issue;
+  waveMonitor($('wave'), '#ff4d5e', { seconds: 5 });
+}
+</script>
+</body>
+</html>

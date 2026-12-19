@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%SITE%: biosignals from the fingertip to the brain</title>
+<meta name="description" content="Biosignal engineering portfolio: sensors, firmware and signal processing, from PPG at the fingertip toward EEG and brain-computer interfaces.">
+<meta property="og:title" content="Biosignals from the fingertip to the brain">
+<meta property="og:description" content="An interactive X-ray body: pick a signal to see the hardware and signal processing behind it.">
+<meta property="og:image" content="assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#05070a">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/anatomy.bin.gz" as="fetch" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body class="explorer">
+<a class="skip" href="#path">Skip to the signal list</a>
+<div id="stage" aria-hidden="true"></div>
+<div class="vig"></div>
+<div class="fallback"><img src="assets/poster.jpg" alt="The X-ray body with the four signal regions: fingertip, forearm, heart and brain"></div>
+<header class="top">
+  <a class="brand" href="./"><b data-site="name">Tom's biosignal lab</b><span data-site="tagline">From the fingertip to the brain</span></a>
+  <nav class="nav" aria-label="Site">
+    <a href="./" aria-current="page">Body</a>
+    <a href="projects/ppg/">PPG project</a>
+    <a href="about/">About</a>
+    <a data-link="cv" href="#">CV</a>
+    <a data-link="github" href="https://github.com/Centomz">GitHub</a>
+  </nav>
+</header>
+<div class="hint mono">pulse wave <b>63</b> bpm, from my resting PPG<br>drag to rotate</div>
+<div id="load" class="mono" role="status">Loading anatomy <span id="pct">0</span>%<i><b id="bar"></b></i></div>
+<div id="hs"></div>
+<nav class="path" aria-label="Signals" id="path"></nav>
+<p class="credit">Anatomy: BodyParts3D 4.0, © The Database Center for Life Science, CC BY 4.0</p>
+
+<aside class="panel" id="panel" aria-label="Project" aria-hidden="true">
+  <button class="close" id="close" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+  <div class="live-only">
+    <span class="tag mono">PPG · fingertip arteries · live project</span>
+    <h2>A pulse sensor I built from scratch</h2>
+    <p>Each heartbeat sends a pressure wave down the arteries to the fingertip. My ESP32 and MAX30102 catch it as a tiny dip in reflected light, and my own pipeline turns it into a heart rate.</p>
+    <div class="mon"><canvas id="wave"></canvas><div class="bpm mono"><b>63</b> bpm</div></div>
+    <div class="note mono">My resting recording, infrared channel, band-passed 0.5–5 Hz</div>
+    <div class="stats" id="stats"></div>
+    <h3>How it works</h3>
+    <ol class="steps" id="steps"></ol>
+    <div class="issue" id="issue"></div>
+    <div class="btns">
+      <a class="btn primary" href="projects/ppg/">Read the full case study</a>
+      <a class="btn ghost" id="repo" href="https://github.com/Centomz/ppg-esp32">Code on GitHub</a>
+    </div>
+  </div>
+  <div class="locked-only">
+    <span class="tag mono" id="lTag"></span>
+    <h2 id="lTitle"></h2>
+    <p id="lText"></p>
+    <div class="soon"><b>Coming next.</b> <span id="lNext"></span></div>
+  </div>
+</aside>
+
+<script src="js/site.js"></script>
+<script src="js/ppg-data.js"></script>
+<script src="vendor/three/three.min.js"></script>
+<script src="vendor/three/CopyShader.js"></script>
+<script src="vendor/three/LuminosityHighPassShader.js"></script>
+<script src="vendor/three/EffectComposer.js"></script>
+<script src="vendor/three/RenderPass.js"></script>
+<script src="vendor/three/ShaderPass.js"></script>
+<script src="vendor/three/UnrealBloomPass.js"></script>
+<script src="js/explorer.js"></script>
+</body>
+</html>
